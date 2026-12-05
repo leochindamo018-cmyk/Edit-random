@@ -49,10 +49,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
    <div class="videoBox" id="videoBox"><div class="placeholder"><div class="play">▶</div>Vidéo sélectionnée</div></div>
    <div class="row between" style="margin-top:12px"><div style="min-width:0"><strong id="nowTitle">—</strong><div class="small muted" id="nowCollection"></div></div><span class="pill">À TOI DE JOUER</span></div>
    <div class="row" style="margin-top:12px">
-    <button class="btn secondary" id="openTikTok" style="flex:1">Ouvrir dans TikTok ↗</button>
-    <button class="btn secondary" id="nextBtn">Suivant ⤨</button>
+    <button class="btn secondary" id="previousBtn">← Précédent</button>
+    <button class="btn secondary" id="nextBtn" style="flex:1">Suivant ⤨</button>
    </div>
-   <p class="small muted" id="embedNote">Si le lecteur intégré ne fonctionne pas, utilise « Ouvrir dans TikTok ».</p>
+   <div class="row" style="margin-top:10px"><button class="btn ghost" id="openTikTok" style="width:100%">Ouvrir cette vidéo dans TikTok ↗</button></div>
+   <p class="small muted" id="embedNote">Lecture via le lecteur officiel intégré de TikTok. Certaines vidéos ou certains liens courts peuvent ne pas être intégrables.</p>
   </div>
  </section>
 
@@ -87,14 +88,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   <div class="tabs" id="collectionTabs"><button class="tab active" data-filter="all">Tout</button></div>
   <div id="libraryList"><div class="empty">Aucune vidéo pour le moment.<br>Ajoute ton premier lien TikTok juste au-dessus.</div></div>
  </section>
- <footer>EDIT RANDOM · Version 0.1 · Bibliothèque stockée localement sur ton appareil.</footer>
+ <footer>EDIT RANDOM · Version 0.2 · Bibliothèque stockée localement sur ton appareil.</footer>
 </main>
 <script>
 const KEY='edit-random-library-v1';
-let db=load(), current=null, filter='all';
+let db=load(), current=null, filter='all', sessionQueue=[], sessionIndex=-1;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{videos:[],played:[]}}catch(e){return {videos:[],played:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function idFrom(url){const m=url.match(/\/video\/(\d+)/);return m?m[1]:''}
+function idFrom(url){const m=url.match(/\/video\/(\d+)/)||url.match(/\/player\/v1\/(\d+)/);return m?m[1]:''}
 function cleanUrl(url){try{const u=new URL(url);if(!/tiktok\.com$/i.test(u.hostname)&&!u.hostname.endsWith('.tiktok.com'))return '';return u.href}catch(e){return ''}}
 function addVideo(url,title,collection){
  const clean=cleanUrl(url);if(!clean)throw Error('Le lien ne semble pas être une URL TikTok valide.');
@@ -127,18 +128,22 @@ function showVideo(v){
  current=v;document.getElementById('playerArea').classList.remove('hidden');
  document.getElementById('nowTitle').textContent=v.title;document.getElementById('nowCollection').textContent=v.collection;
  const box=document.getElementById('videoBox'),vid=idFrom(v.url);
- if(vid){box.innerHTML=`<iframe src="https://www.tiktok.com/player/v1/${vid}?music_info=1&description=1" allow="autoplay; fullscreen" allowfullscreen title="Lecteur TikTok"></iframe>`;document.getElementById('embedNote').textContent='Lecteur officiel TikTok intégré. Selon la vidéo, le navigateur ou les réglages TikTok, la lecture intégrée peut être indisponible.'}
- else{box.innerHTML='<div class="placeholder"><div class="play">▶</div>Cette URL ne permet pas de créer un lecteur intégré.<br>Ouvre-la directement dans TikTok.</div>'}
+ if(vid){box.innerHTML=`<iframe src="https://www.tiktok.com/player/v1/${vid}?music_info=1&description=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" title="Lecteur TikTok intégré"></iframe>`;document.getElementById('embedNote').textContent='Lecteur officiel TikTok intégré. Si la vidéo ne démarre pas, vérifie ta connexion ou utilise le bouton de secours.'}
+ else{box.innerHTML='<div class="placeholder"><div class="play">▶</div><strong>Ce lien ne contient pas encore un identifiant vidéo lisible.</strong><br><br>Ajoute le lien complet de la vidéo (tiktok.com/@.../video/...). Les liens courts vm.tiktok.com ne sont pas toujours intégrables directement.</div>';document.getElementById('embedNote').textContent='Le lien est conservé dans ta bibliothèque, mais le lecteur intégré a besoin du lien complet de la vidéo.'}
  document.getElementById('openTikTok').onclick=()=>openTikTok(v);
+ document.getElementById('previousBtn').disabled=sessionIndex<=0;
 }
 function pick(){
  const pool=chosenVideos();if(!pool.length){alert('Ajoute d’abord des vidéos à ta bibliothèque.');return}
  let available=pool.filter(v=>!db.played.includes(v.id));
  if(!available.length){db.played=db.played.filter(id=>!pool.some(v=>v.id===id));available=pool;alert('Tu as fait le tour de cette sélection ! On recommence.')}
- const v=available[Math.floor(Math.random()*available.length)];db.played.push(v.id);save();showVideo(v);
+ const v=available[Math.floor(Math.random()*available.length)];db.played.push(v.id);
+ sessionQueue=sessionQueue.slice(0,sessionIndex+1);sessionQueue.push(v.id);sessionIndex=sessionQueue.length-1;
+ save();showVideo(v);
 }
+function previousVideo(){if(sessionIndex<=0)return;sessionIndex--;const v=db.videos.find(x=>x.id===sessionQueue[sessionIndex]);if(v)showVideo(v)}
 document.getElementById('addForm').onsubmit=e=>{e.preventDefault();try{const ok=addVideo(videoUrl.value,videoTitle.value,videoCollection.value);if(!ok){alert('Cette vidéo est déjà dans ta bibliothèque.');return}e.target.reset();save()}catch(err){alert(err.message)}};
-document.getElementById('randomBtn').onclick=pick;document.getElementById('nextBtn').onclick=pick;
+document.getElementById('randomBtn').onclick=()=>{sessionQueue=[];sessionIndex=-1;pick()};document.getElementById('nextBtn').onclick=pick;document.getElementById('previousBtn').onclick=previousVideo;
 document.getElementById('resetShuffle').onclick=()=>{db.played=[];save();alert('Le tirage a été réinitialisé.')};
 document.getElementById('clearHistory').onclick=()=>{if(confirm('Effacer l’historique des vidéos déjà passées ?')){db.played=[];save()}};
 document.getElementById('scope').onchange=render;

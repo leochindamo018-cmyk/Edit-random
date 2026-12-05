@@ -1,24 +1,17 @@
-EDIT RANDOM — démarrage rapide
+EDIT RANDOM — Version 0.2
 
-CONTENU
-- index.html : application
-- manifest.webmanifest : configuration installable
-- sw.js : cache hors-ligne de l'interface
+Mise à jour :
+- Lecteur officiel TikTok intégré dans l'application pour les liens contenant un identifiant vidéo.
+- Commandes Précédent et Suivant dans la session de lecture aléatoire.
+- Message d'aide pour les liens courts vm.tiktok.com qui ne permettent pas toujours de construire le lecteur intégré.
+- Bouton de secours pour ouvrir la vidéo dans TikTok si le lecteur intégré ne fonctionne pas.
 
-POUR TESTER
-1. Décompressez le ZIP.
-2. Hébergez le dossier sur un hébergement HTTPS statique (par exemple GitHub Pages ou Netlify).
-3. Ouvrez l'adresse HTTPS dans Chrome sur Android.
-4. Menu ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
+Mise à jour de ton site GitHub Pages :
+1. Ouvre le dépôt GitHub edit-random.
+2. Remplace index.html, sw.js et LISEZ-MOI.txt par ceux de cette archive.
+3. Valide les modifications (Commit changes).
+4. Attends la fin du déploiement GitHub Pages puis recharge le site.
 
-UTILISATION
-- Ajoutez les liens TikTok un par un, ou collez plusieurs liens (un par ligne).
-- Donnez un nom et une collection à chaque vidéo.
-- Choisissez « Tous mes favoris » ou une collection puis « Lancer un edit ».
-- Exportez régulièrement le JSON pour sauvegarder votre bibliothèque.
+Important : les données de la bibliothèque sont stockées localement dans le navigateur de l'appareil. Exporte régulièrement un fichier JSON pour faire une sauvegarde.
 
-LIMITES
-- L'application ne se connecte pas à votre compte TikTok et ne récupère pas automatiquement les favoris.
-- La lecture intégrée utilise le lecteur web officiel TikTok et peut être bloquée pour certaines vidéos/navigateurs.
-- « Ouvrir dans TikTok » ouvre le lien dans le navigateur ou l'application TikTok selon les réglages Android.
-- Les données sont stockées dans le navigateur de cet appareil. Effacer les données du navigateur peut les supprimer : utilisez Exporter JSON.
+La lecture intégrée utilise le lecteur officiel TikTok. Toutes les vidéos ne permettent pas nécessairement la lecture intégrée. Les liens complets de type https://www.tiktok.com/@compte/video/123... sont préférables aux liens courts.
