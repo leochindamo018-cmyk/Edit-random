@@ -1,0 +1,24 @@
+EDIT RANDOM — démarrage rapide
+
+CONTENU
+- index.html : application
+- manifest.webmanifest : configuration installable
+- sw.js : cache hors-ligne de l'interface
+
+POUR TESTER
+1. Décompressez le ZIP.
+2. Hébergez le dossier sur un hébergement HTTPS statique (par exemple GitHub Pages ou Netlify).
+3. Ouvrez l'adresse HTTPS dans Chrome sur Android.
+4. Menu ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
+
+UTILISATION
+- Ajoutez les liens TikTok un par un, ou collez plusieurs liens (un par ligne).
+- Donnez un nom et une collection à chaque vidéo.
+- Choisissez « Tous mes favoris » ou une collection puis « Lancer un edit ».
+- Exportez régulièrement le JSON pour sauvegarder votre bibliothèque.
+
+LIMITES
+- L'application ne se connecte pas à votre compte TikTok et ne récupère pas automatiquement les favoris.
+- La lecture intégrée utilise le lecteur web officiel TikTok et peut être bloquée pour certaines vidéos/navigateurs.
+- « Ouvrir dans TikTok » ouvre le lien dans le navigateur ou l'application TikTok selon les réglages Android.
+- Les données sont stockées dans le navigateur de cet appareil. Effacer les données du navigateur peut les supprimer : utilisez Exporter JSON.

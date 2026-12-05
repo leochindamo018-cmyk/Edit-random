@@ -1,0 +1,10 @@
+{
+  "name": "EDIT RANDOM",
+  "short_name": "EDIT RANDOM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101018",
+  "theme_color": "#11111a",
+  "description": "Ta bibliothèque personnelle de vidéos TikTok en lecture aléatoire.",
+  "icons": []
+}

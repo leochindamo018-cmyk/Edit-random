@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11111a">
+<meta name="description" content="Ta bibliothèque personnelle de vidéos TikTok en lecture aléatoire.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>EDIT RANDOM</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1a1a26;--panel2:#222232;--text:#f5f4fb;--muted:#a5a3b5;--accent:#9a83ff;--line:#343347;--good:#75d6ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#292044 0,transparent 32%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 12px;max-width:900px;margin:auto} .brand{font-size:13px;letter-spacing:.22em;color:#c5b9ff;font-weight:800}.hero{font-size:clamp(30px,8vw,48px);font-weight:850;letter-spacing:-.05em;line-height:1;margin:10px 0}.sub{color:var(--muted);margin:10px 0 0}
+main{max-width:900px;margin:auto;padding:12px 16px 60px}.card{background:linear-gradient(145deg,var(--panel),#171722);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 12px 35px #0002}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:13px}.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--accent);color:#100d20;font-weight:800;font-size:14px;cursor:pointer}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#11111b;color:var(--text);font:inherit;min-width:0}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:13px}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 10px}.tab{white-space:nowrap;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}.tab.active{background:#30274d;border-color:#7560c6;color:#fff}
+.videoBox{background:#08080d;border-radius:16px;overflow:hidden;min-height:180px;display:grid;place-items:center;aspect-ratio:9/13;max-height:560px}.videoBox iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;padding:24px;color:var(--muted)}.placeholder .play{font-size:48px;color:var(--accent)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.thumb{width:48px;height:60px;border-radius:10px;background:#30274d;display:grid;place-items:center;font-size:20px;flex-shrink:0}.iteminfo{flex:1;min-width:0}.iteminfo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{font-size:11px;color:#d4cbff;background:#30274d;border-radius:99px;padding:4px 8px;display:inline-block;margin-top:5px}
+.notice{padding:12px;border-radius:12px;background:#24213a;color:#d8d1ff;font-size:13px;line-height:1.45}.hidden{display:none!important}.empty{text-align:center;padding:22px;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ER / YOUR PERSONAL VIDEO MIX</div>
+ <div class="hero">EDIT RANDOM<span style="color:var(--accent)">.</span></div>
+ <p class="sub">Tes edits préférés. Le hasard s'occupe du reste.</p>
+</header>
+<main>
+ <section class="grid">
+  <div class="stat"><strong id="totalCount">0</strong><span>VIDÉOS EN BIBLIOTHÈQUE</span></div>
+  <div class="stat"><strong id="collectionCount">0</strong><span>COLLECTIONS</span></div>
+  <div class="stat"><strong id="playedCount">0</strong><span>DÉJÀ PASSÉES</span></div>
+  <div class="stat"><strong id="remainingCount">0</strong><span>AVANT DE RECOMMENCER</span></div>
+ </section>
+
+ <section class="card">
+  <div class="row between"><h2 style="margin:0">🎲 Le hasard choisit</h2><span class="pill">SHUFFLE MODE</span></div>
+  <label for="scope">Choisir la sélection</label>
+  <select id="scope"><option value="all">Tous mes favoris</option></select>
+  <div class="row" style="margin-top:13px">
+   <button class="btn" id="randomBtn" style="flex:1">⤨ Lancer un edit</button>
+   <button class="btn secondary" id="resetShuffle">↻ Réinitialiser</button>
+  </div>
+  <div id="playerArea" class="hidden" style="margin-top:16px">
+   <div class="videoBox" id="videoBox"><div class="placeholder"><div class="play">▶</div>Vidéo sélectionnée</div></div>
+   <div class="row between" style="margin-top:12px"><div style="min-width:0"><strong id="nowTitle">—</strong><div class="small muted" id="nowCollection"></div></div><span class="pill">À TOI DE JOUER</span></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn secondary" id="openTikTok" style="flex:1">Ouvrir dans TikTok ↗</button>
+    <button class="btn secondary" id="nextBtn">Suivant ⤨</button>
+   </div>
+   <p class="small muted" id="embedNote">Si le lecteur intégré ne fonctionne pas, utilise « Ouvrir dans TikTok ».</p>
+  </div>
+ </section>
+
+ <div class="two">
+  <section class="card">
+   <h2 style="margin-top:0">＋ Ajouter une vidéo</h2>
+   <form id="addForm">
+    <label for="videoUrl">Lien TikTok</label><input id="videoUrl" type="url" placeholder="https://www.tiktok.com/@.../video/..." required>
+    <label for="videoTitle">Nom / description (facultatif)</label><input id="videoTitle" maxlength="80" placeholder="Edit de ...">
+    <label for="videoCollection">Collection</label><input id="videoCollection" list="collectionOptions" placeholder="Ex. Anime, Cinéma, Musique">
+    <datalist id="collectionOptions"></datalist>
+    <button class="btn" type="submit" style="width:100%;margin-top:15px">Ajouter à ma bibliothèque</button>
+   </form>
+   <p class="small muted">Tu peux coller un lien copié depuis TikTok. Les données restent sur cet appareil.</p>
+  </section>
+  <section class="card">
+   <h2 style="margin-top:0">⇧ Importer / sauvegarder</h2>
+   <p class="small muted">Importe une liste de liens ou sauvegarde ta bibliothèque pour la transférer sur un autre appareil.</p>
+   <label for="importText">Coller plusieurs liens (un par ligne)</label>
+   <textarea id="importText" rows="4" placeholder="https://www.tiktok.com/..."></textarea>
+   <button class="btn secondary" id="importBtn" style="width:100%;margin-top:10px">Importer les liens</button>
+   <div class="row" style="margin-top:12px">
+    <button class="btn secondary" id="exportBtn" style="flex:1">Exporter JSON</button>
+    <label class="btn ghost" style="flex:1;text-align:center;margin:0;cursor:pointer">Importer JSON<input id="jsonFile" type="file" accept=".json,application/json" class="hidden"></label>
+   </div>
+   <div class="notice" style="margin-top:14px">Astuce : dans TikTok, ouvre une vidéo, appuie sur Partager puis Copier le lien. Tu peux ensuite l'ajouter ici. Pour démarrer, l'export de données TikTok peut aussi aider, mais son format varie.</div>
+  </section>
+ </div>
+
+ <section class="card">
+  <div class="row between"><h2 style="margin:0">▤ Ma bibliothèque</h2><button class="btn ghost" id="clearHistory">Vider l'historique</button></div>
+  <div class="tabs" id="collectionTabs"><button class="tab active" data-filter="all">Tout</button></div>
+  <div id="libraryList"><div class="empty">Aucune vidéo pour le moment.<br>Ajoute ton premier lien TikTok juste au-dessus.</div></div>
+ </section>
+ <footer>EDIT RANDOM · Version 0.1 · Bibliothèque stockée localement sur ton appareil.</footer>
+</main>
+<script>
+const KEY='edit-random-library-v1';
+let db=load(), current=null, filter='all';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{videos:[],played:[]}}catch(e){return {videos:[],played:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function idFrom(url){const m=url.match(/\/video\/(\d+)/);return m?m[1]:''}
+function cleanUrl(url){try{const u=new URL(url);if(!/tiktok\.com$/i.test(u.hostname)&&!u.hostname.endsWith('.tiktok.com'))return '';return u.href}catch(e){return ''}}
+function addVideo(url,title,collection){
+ const clean=cleanUrl(url);if(!clean)throw Error('Le lien ne semble pas être une URL TikTok valide.');
+ if(db.videos.some(v=>v.url===clean))return false;
+ db.videos.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),url:clean,title:title.trim()||'Edit TikTok',collection:collection.trim()||'Sans collection',added:new Date().toISOString()});return true;
+}
+function allCollections(){return [...new Set(db.videos.map(v=>v.collection))].sort((a,b)=>a.localeCompare(b,'fr'))}
+function chosenVideos(){const s=document.getElementById('scope').value;return db.videos.filter(v=>s==='all'||v.collection===s)}
+function render(){
+ document.getElementById('totalCount').textContent=db.videos.length;
+ document.getElementById('collectionCount').textContent=allCollections().length;
+ document.getElementById('playedCount').textContent=db.played.length;
+ const chosen=chosenVideos();document.getElementById('remainingCount').textContent=chosen.filter(v=>!db.played.includes(v.id)).length;
+ const scope=document.getElementById('scope'), old=scope.value;
+ scope.innerHTML='<option value="all">Tous mes favoris</option>'+allCollections().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ if([...scope.options].some(o=>o.value===old))scope.value=old;
+ document.getElementById('collectionOptions').innerHTML=allCollections().map(c=>`<option value="${esc(c)}">`).join('');
+ const tabs=document.getElementById('collectionTabs');
+ tabs.innerHTML='<button class="tab '+(filter==='all'?'active':'')+'" data-filter="all">Tout</button>'+allCollections().map(c=>`<button class="tab ${filter===c?'active':''}" data-filter="${esc(c)}">${esc(c)}</button>`).join('');
+ tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+ const vids=db.videos.filter(v=>filter==='all'||v.collection===filter);
+ const list=document.getElementById('libraryList');
+ list.innerHTML=vids.length?vids.map(v=>`<div class="item"><div class="thumb">▶</div><div class="iteminfo"><strong>${esc(v.title)}</strong><span class="pill">${esc(v.collection)}</span></div><button class="btn ghost" data-open="${v.id}" aria-label="Ouvrir">↗</button><button class="btn ghost" data-del="${v.id}" aria-label="Supprimer">×</button></div>`).join(''):'<div class="empty">Aucune vidéo dans cette sélection.</div>';
+ list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const v=db.videos.find(x=>x.id===b.dataset.open);if(v)openTikTok(v)});
+ list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{db.videos=db.videos.filter(x=>x.id!==b.dataset.del);db.played=db.played.filter(x=>x!==b.dataset.del);if(current?.id===b.dataset.del){current=null;document.getElementById('playerArea').classList.add('hidden')}save()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openTikTok(v){window.open(v.url,'_blank','noopener')}
+function showVideo(v){
+ current=v;document.getElementById('playerArea').classList.remove('hidden');
+ document.getElementById('nowTitle').textContent=v.title;document.getElementById('nowCollection').textContent=v.collection;
+ const box=document.getElementById('videoBox'),vid=idFrom(v.url);
+ if(vid){box.innerHTML=`<iframe src="https://www.tiktok.com/player/v1/${vid}?music_info=1&description=1" allow="autoplay; fullscreen" allowfullscreen title="Lecteur TikTok"></iframe>`;document.getElementById('embedNote').textContent='Lecteur officiel TikTok intégré. Selon la vidéo, le navigateur ou les réglages TikTok, la lecture intégrée peut être indisponible.'}
+ else{box.innerHTML='<div class="placeholder"><div class="play">▶</div>Cette URL ne permet pas de créer un lecteur intégré.<br>Ouvre-la directement dans TikTok.</div>'}
+ document.getElementById('openTikTok').onclick=()=>openTikTok(v);
+}
+function pick(){
+ const pool=chosenVideos();if(!pool.length){alert('Ajoute d’abord des vidéos à ta bibliothèque.');return}
+ let available=pool.filter(v=>!db.played.includes(v.id));
+ if(!available.length){db.played=db.played.filter(id=>!pool.some(v=>v.id===id));available=pool;alert('Tu as fait le tour de cette sélection ! On recommence.')}
+ const v=available[Math.floor(Math.random()*available.length)];db.played.push(v.id);save();showVideo(v);
+}
+document.getElementById('addForm').onsubmit=e=>{e.preventDefault();try{const ok=addVideo(videoUrl.value,videoTitle.value,videoCollection.value);if(!ok){alert('Cette vidéo est déjà dans ta bibliothèque.');return}e.target.reset();save()}catch(err){alert(err.message)}};
+document.getElementById('randomBtn').onclick=pick;document.getElementById('nextBtn').onclick=pick;
+document.getElementById('resetShuffle').onclick=()=>{db.played=[];save();alert('Le tirage a été réinitialisé.')};
+document.getElementById('clearHistory').onclick=()=>{if(confirm('Effacer l’historique des vidéos déjà passées ?')){db.played=[];save()}};
+document.getElementById('scope').onchange=render;
+document.getElementById('importBtn').onclick=()=>{const lines=importText.value.split(/\n/).map(x=>x.trim()).filter(Boolean);let n=0;for(const line of lines){const match=line.match(/https?:\/\/\S+/);if(match){try{if(addVideo(match[0].replace(/[),.;]+$/,''),'Edit TikTok','Importés'))n++}catch(e){}}}save();importText.value='';alert(n+' vidéo(s) importée(s).')};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='edit-random-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('jsonFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.videos))throw Error();for(const v of data.videos){if(v.url){try{addVideo(v.url,v.title||'Edit TikTok',v.collection||'Importés')}catch(x){}}}save();alert('Importation terminée.')}catch(x){alert('Fichier JSON non reconnu.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
